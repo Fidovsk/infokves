@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ИнфоКвест 2–3 класс — HTML игра</title>
+  <style>
+    :root{
+      --bg1:#0b2a6f;
+      --bg2:#0a6bdc;
+      --card:#ffffff;
+      --ink:#0b1b3a;
+      --muted:#5a6b88;
+      --good:#18a957;
+      --bad:#e53935;
+      --warn:#ffb300;
+      --accent:#7c4dff;
+      --accent2:#00c2ff;
+      --shadow: 0 14px 30px rgba(0,0,0,.18);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      min-height:100vh;
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(255,255,255,.22), transparent 55%),
+                  radial-gradient(900px 500px at 90% 30%, rgba(0,255,255,.14), transparent 55%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:flex;
+      justify-content:center;
+      padding:18px;
+    }
+    .app{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 900px){ .app{grid-template-columns: 1fr} }
+
+    .panel, .main{
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel header{
+      padding:14px 14px 10px;
+      background: linear-gradient(135deg, rgba(124,77,255,.16), rgba(0,194,255,.12));
+      border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+    .brand{display:flex; gap:10px; align-items:center;}
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,.4) 35%, transparent 36%),
+                  linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:9px 8px;
+      border-radius:10px;
+      border:2px solid rgba(255,255,255,.7);
+    }
+    h1{font-size:16px; margin:0}
+    .small{font-size:12px; color:var(--muted); margin-top:2px}
+    .stats{padding:12px 14px 14px; display:grid; gap:10px;}
+    .statRow{
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:13px;
+      padding:10px 10px;
+      background:#fff;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(124,77,255,.12);
+      color:#3a2aa8;
+      font-weight:600;
+      font-size:12px;
+    }
+    .pill.good{background: rgba(24,169,87,.12); color:#0b6b35}
+    .pill.bad{background: rgba(229,57,53,.12); color:#9b1c19}
+    .bar{
+      height:10px; width:100%;
+      background: rgba(11,27,58,.08);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius:999px;
+      transition: width .35s ease;
+    }
+    .btns{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      padding: 0 14px 14px;
+    }
+    button{
+      border:none;
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-weight:700;
+      cursor:pointer;
+      color:#fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+      transition: transform .08s ease, filter .2s ease;
+    }
+    button:active{transform: translateY(1px)}
+    button.secondary{
+      color: var(--ink);
+      background: #fff;
+      border:1px solid rgba(0,0,0,.1);
+      box-shadow:none;
+    }
+    button.ghost{
+      color: var(--ink);
+      background: rgba(255,255,255,.7);
+      border:1px dashed rgba(0,0,0,.15);
+      box-shadow:none;
+    }
+    .main header{
+      padding:16px 16px 12px;
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid rgba(0,0,0,.06);
+      background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(124,77,255,.08));
+    }
+    .title{display:flex; flex-direction:column; gap:4px;}
+    .title h2{margin:0; font-size:18px}
+    .subtitle{color:var(--muted); font-size:13px; line-height:1.35}
+    .content{padding:16px; display:grid; gap:14px;}
+    .card{
+      background:#fff;
+      border-radius: var(--radius);
+      border:1px solid rgba(0,0,0,.08);
+      padding:14px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+    }
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .tag{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.08);
+      background: rgba(0,194,255,.08);
+      color:#035b6f;
+      font-weight:600;
+    }
+    .question{font-size:16px; margin: 8px 0 10px; line-height:1.35;}
+    .choices{display:grid; gap:10px;}
+    .choice{
+      text-align:left;
+      color:var(--ink);
+      background:#fff;
+      border:1px solid rgba(0,0,0,.12);
+      padding:12px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:700;
+      box-shadow:none;
+    }
+    .choice:hover{filter:brightness(0.98)}
+    .choice.correct{border-color: rgba(24,169,87,.5); background: rgba(24,169,87,.08)}
+    .choice.wrong{border-color: rgba(229,57,53,.5); background: rgba(229,57,53,.08)}
+    .hint{font-size:13px; color:var(--muted); margin-top:8px;}
+    .msg{
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:13px;
+      line-height:1.35;
+      border:1px solid rgba(0,0,0,.08);
+      background: rgba(255,255,255,.7);
+    }
+    .msg.good{border-color: rgba(24,169,87,.35); background: rgba(24,169,87,.08)}
+    .msg.bad{border-color: rgba(229,57,53,.35); background: rgba(229,57,53,.08)}
+    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+    @media (max-width: 700px){.grid2{grid-template-columns:1fr}}
+    .dropZone{
+      min-height: 56px;
+      padding:10px;
+      border-radius: 16px;
+      border: 2px dashed rgba(124,77,255,.35);
+      background: rgba(124,77,255,.06);
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+    }
+    .chip{
+      padding:10px 12px;
+      border-radius: 999px;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.12);
+      font-weight:800;
+      cursor:grab;
+      user-select:none;
+    }
+    .chip:active{cursor:grabbing}
+    .chip.small{font-size:12px}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(0,0,0,.06);
+      border:1px solid rgba(0,0,0,.1);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight:700;
+    }
+    .big{font-size:22px; font-weight:900; letter-spacing:.2px;}
+    .trophy{
+      font-size:34px;
+      width:56px; height:56px;
+      border-radius:16px;
+      display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(135deg, rgba(255,179,0,.18), rgba(124,77,255,.16));
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .achList{display:grid; gap:10px;}
+    .ach{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,.08);
+      background:#fff;
+    }
+    .ach.locked{opacity:.55}
+    .ach .name{font-weight:900}
+    .ach .desc{font-size:12px; color:var(--muted); margin-top:2px}
+    .footerNote{font-size:12px; color:rgba(255,255,255,.8); text-align:center; margin-top:10px;}
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      background: rgba(255,255,255,.95);
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 999px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      display:none;
+      gap:10px;
+      align-items:center;
+      z-index: 20;
+      max-width: min(720px, 92vw);
+      font-size: 13px;
+    }
+    .toast.show{display:flex; animation: pop .18s ease-out}
+    @keyframes pop{from{transform:translateX(-50%) translateY(6px); opacity:.4}to{transform:translateX(-50%) translateY(0); opacity:1}}
+
+    /* ====== CERTIFICATE MODAL (для скрина) ====== */
+    .certOverlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+    .certOverlay.show{ display:flex; }
+    .certShell{
+      width: min(920px, 96vw);
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 20px;
+      box-shadow: 0 22px 60px rgba(0,0,0,.28);
+      overflow: hidden;
+    }
+    .certTopbar{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px;
+      border-bottom:1px solid rgba(0,0,0,.08);
+      background: linear-gradient(135deg, rgba(124,77,255,.12), rgba(0,194,255,.10));
+      align-items:center;
+      flex-wrap: wrap;
+    }
+    .certTopbar .left{
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .certTopbar .miniHint{
+      font-size:12px;
+      color: rgba(11,27,58,.7);
+      font-weight:600;
+    }
+    .certTopbar .actions{
+      display:flex;
+      gap:8px;
+      flex-wrap: wrap;
+    }
+    .certBtn{
+      border:none;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-weight:800;
+      cursor:pointer;
+      background:#fff;
+      color: var(--ink);
+      border:1px solid rgba(0,0,0,.12);
+      box-shadow:none;
+    }
+    .certBtn.primary{
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color:#fff;
+      border:none;
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+    }
+    .certWrap{
+      padding: 14px;
+      background: radial-gradient(900px 500px at 20% 20%, rgba(255,255,255,.30), transparent 60%),
+                  radial-gradient(700px 450px at 90% 30%, rgba(0,255,255,.18), transparent 55%),
+                  linear-gradient(135deg, #0b2a6f, #0a6bdc);
+    }
+    /* A4-like card for screenshot */
+    .certPaper{
+      aspect-ratio: 297 / 210; /* landscape A4 */
+      width: 100%;
+      background:
+        radial-gradient(900px 500px at 25% 20%, rgba(255,255,255,.18), transparent 60%),
+        radial-gradient(800px 450px at 85% 35%, rgba(0,255,255,.12), transparent 55%),
+        rgba(255,255,255,.93);
+      border-radius: 22px;
+      border: 2px solid rgba(255,255,255,.65);
+      box-shadow: 0 18px 44px rgba(0,0,0,.22);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .certRibbon{
+      position:absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 16px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(124,77,255,.20), rgba(0,194,255,.20));
+      border: 1px solid rgba(11,27,58,.10);
+    }
+    .certBadge{
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,.35) 35%, transparent 36%),
+        linear-gradient(135deg, #7c4dff, #00c2ff);
+      border: 2px solid rgba(255,255,255,.8);
+      box-shadow: 0 12px 28px rgba(0,0,0,.16);
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .certBadge:after{
+      content:"";
+      position:absolute;
+      inset: 16px 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,.75);
+    }
+    .certHeader{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+    }
+    .certBrand{
+      text-align:right;
+    }
+    .certBrand .name{
+      font-weight: 900;
+      letter-spacing: .3px;
+      font-size: 18px;
+      margin:0;
+      color:#0b1b3a;
+    }
+    .certBrand .small{
+      margin-top:6px;
+      font-size: 12px;
+      color: rgba(11,27,58,.72);
+      font-weight:600;
+    }
+    .certTitle{
+      text-align:center;
+      margin-top: 18px;
+    }
+    .certTitle h1{
+      margin:0;
+      font-size: 28px;
+      letter-spacing: 1px;
+      color:#0b1b3a;
+    }
+    .certTitle .sub{
+      margin-top: 10px;
+      font-size: 13px;
+      color: rgba(11,27,58,.75);
+      font-weight:700;
+    }
+    .certCenter{
+      text-align:center;
+      margin-top: 18px;
+    }
+    .certCenter .to{
+      font-size: 13px;
+      color: rgba(11,27,58,.8);
+      font-weight:700;
+    }
+    .certCenter .person{
+      margin-top: 10px;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: .6px;
+      font-family: "Georgia", "Times New Roman", serif;
+      color:#0b1b3a;
+      word-break: break-word;
+    }
+    .certLine{
+      margin: 14px auto 0;
+      width: min(720px, 92%);
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(11,27,58,.20), transparent);
+      border-radius:999px;
+    }
+    .certStats{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .certStat{
+      background: rgba(255,255,255,.86);
+      border: 1px solid rgba(11,27,58,.12);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+    }
+    .certStat .label{font-size:12px; color: rgba(11,27,58,.65); font-weight:700}
+    .certStat .value{margin-top:8px; font-size:16px; font-weight:900; color:#0b1b3a}
+    .certBottom{
+      margin-top: 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap: 12px;
+    }
+    .certSeal{
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.4) 45%, transparent 46%),
+        linear-gradient(135deg, rgba(255,179,0,.32), rgba(124,77,255,.25));
+      border: 2px solid rgba(11,27,58,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 12px 22px rgba(0,0,0,.10);
+      text-align:center;
+      font-weight: 900;
+      color:#0b1b3a;
+      padding: 14px;
+      line-height: 1.05;
+      flex: 0 0 auto;
+    }
+    .certSign{
+      flex:1;
+      text-align:right;
+      font-weight:800;
+      color:#0b1b3a;
+    }
+    .certSign .small{
+      margin-top:8px;
+      font-size:12px;
+      color: rgba(11,27,58,.65);
+      font-weight:700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="panel">
+      <header>
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>ИнфоКвест: “Спаси Байтоград” Устаза Хадия</h1>
+            <div class="small"> Информатика 3 класс
+      <div class="stats">
+        <div class="statRow">
+          <div>Игрок</div>
+          <div class="pill" id="playerNamePill">Гость</div>
+        </div>
+        <div class="statRow">
+          <div>Очки</div>
+          <div class="pill good"><span>⭐</span><span id="score">0</span></div>
+        </div>
+        <div class="statRow">
+          <div>Жизни</div>
+          <div class="pill bad"><span>❤️</span><span id="lives">3</span></div>
+        </div>
+        <div class="statRow">
+          <div>Время</div>
+          <div class="pill"><span>⏳</span><span id="timeLeft">60:00</span></div>
+        </div>
+        <div class="statRow" style="gap:10px; flex-direction:column; align-items:stretch">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%">
+            <div>Прогресс</div>
+            <div class="pill"><span id="progressText">0/0</span></div>
+          </div>
+          <div class="bar"><div id="progressBar"></div></div>
+        </div>
+        <div class="statRow">
+          <div>Серия</div>
+          <div class="pill"><span>🔥</span><span id="streak">0</span></div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="btnStart">Старт</button>
+        <button class="secondary" id="btnReset">Сначала</button>
+        <button class="ghost" id="btnSound">🔊 Звук: ВКЛ</button>
+        <button class="ghost" id="btnHelp">Правила</button>
+      </div>
+
+      <div style="padding:0 14px 14px;">
+        <div class="card" style="padding:12px">
+          <div style="font-weight:900; margin-bottom:6px">Достижения</div>
+          <div class="achList" id="achievements"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div class="title">
+          <h2 id="screenTitle">Добро пожаловать!</h2>
+          <div class="subtitle" id="screenSub">
+            Это игра-квест по информатике. Ты поможешь городу Байтоград вернуть порядок: разберёшься, что такое информация, устройство компьютера, алгоритмы, файлы и безопасность.
+          </div>
+        </div>
+        <div class="row">
+          <span class="tag" id="worldTag">🌍 Мир: —</span>
+          <span class="tag" id="missionTag">🎯 Миссия: —</span>
+        </div>
+      </header>
+
+      <section class="content" id="content"></section>
+
+      <div class="footerNote">Подсказка: можно играть мышкой. Перетаскивание работает и на телефоне.</div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><span id="toastIcon">✨</span><span id="toastText">Текст</span></div>
+
+  <!-- ✅ Сертификат для скрина -->
+  <div class="certOverlay" id="certOverlay" aria-hidden="true">
+    <div class="certShell" role="dialog" aria-modal="true">
+      <div class="certTopbar">
+        <div class="left">
+          🏅 Сертификат
+          <span class="miniHint">Сделай скрин: Win+Shift+S</span>
+        </div>
+        <div class="actions">
+          <button class="certBtn primary" id="certHideBtn">Закрыть</button>
+        </div>
+      </div>
+      <div class="certWrap">
+        <div class="certPaper" id="certPaper">
+          <div class="certHeader">
+            <div class="certBadge"></div>
+            <div class="certBrand">
+              <div class="name">ИнфоКвест “Спаси Байтоград”</div>
+              <div class="small">Повторение 2–3 класс • информатика • игра-тренажёр</div>
+            </div>
+          </div>
+
+          <div class="certTitle">
+            <h1 id="certTitle">СЕРТИФИКАТ</h1>
+            <div class="sub" id="certSubtitle">за участие в квесте по информатике</div>
+          </div>
+
+          <div class="certCenter">
+            <div class="to">Награждается</div>
+            <div class="person" id="certPerson">—</div>
+            <div class="certLine"></div>
+          </div>
+
+          <div class="certStats">
+            <div class="certStat">
+              <div class="label">Результат</div>
+              <div class="value" id="certScore">—</div>
+            </div>
+            <div class="certStat">
+              <div class="label">Пройдено заданий</div>
+              <div class="value" id="certProgress">—</div>
+            </div>
+            <div class="certStat">
+              <div class="label">Время в игре</div>
+              <div class="value" id="certTime">—</div>
+            </div>
+            <div class="certStat">
+              <div class="label">Дата</div>
+              <div class="value" id="certDate">—</div>
+            </div>
+          </div>
+
+          <div class="certBottom">
+            <div class="certSeal">✔️<br>ЗНАНИЯ<br>ПОДТВЕРЖДЕНЫ</div>
+            <div class="certSign">
+              Подпись: ____________________
+              <div class="small">Сертификат сформирован автоматически игрой</div>
+            </div>
+          </div>
+
+          <div class="certRibbon"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ---------- Utils ----------
+  const $ = (id) => document.getElementById(id);
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i=a.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  };
+  const safeId = (s) => String(s).replace(/[^\w\u0400-\u04FF]+/g, "_");
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  // Simple beeps (no external files)
+  let soundOn = true;
+  const beep = (type="good") => {
+    if(!soundOn) return;
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      const now = ctx.currentTime;
+      const freq = type==="good" ? 620 : type==="bad" ? 180 : 420;
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.12, now+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now+0.18);
+      o.start(now);
+      o.stop(now+0.2);
+      setTimeout(()=>ctx.close(), 300);
+    }catch(e){}
+  };
+
+  const toast = (text, icon="✨") => {
+    $("toastIcon").textContent = icon;
+    $("toastText").textContent = text;
+    $("toast").classList.add("show");
+    setTimeout(()=>$("toast").classList.remove("show"), 1600);
+  };
+
+  // ---------- Missions ----------
+  function mc(q, options, correctIndex, explanation){
+    return { type:"mc", q, options, correctIndex, explanation };
+  }
+  function dragMatch(title, items, groups, explanation){
+    return { type:"dragMatch", title, items, groups, explanation };
+  }
+  function orderSteps(title, steps, correctOrder, explanation){
+    return { type:"orderSteps", title, steps, correctOrder, explanation };
+  }
+  function miniKeyboard(title, words, explanation){
+    return { type:"keyboard", title, words, explanation };
+  }
+  function dragSort(title, items, groups, explanation){
+    return { type:"dragSort", title, items, groups, explanation };
+  }
+  function finalBoss(){
+    return {
+      type:"boss",
+      title:"БОСС: Вирус-Хаос и Финальный Щит!",
+      story:"Вирус-Хаос запутал город! Быстро отвечай на 6 вопросов подряд. Ошибка = минус жизнь. Выдержишь — получишь супер-трофей.",
+      rounds: [
+        mc("Бит — это…", ["Самая маленькая единица информации (0 или 1)", "Килограмм", "Кнопка", "Папка"], 0, "Бит хранит 0 или 1."),
+        mc("Что такое браузер?", ["Программа для интернета", "Провод", "Колонка", "Принтер"], 0, "Браузер открывает сайты."),
+        mc("Какая команда безопаснее?", ["Скачать всё подряд", "Спросить взрослого, если сомневаешься", "Раздать пароль друзьям", "Отключить обновления"], 1, "Если сомневаешься — лучше спросить."),
+        mc("Алгоритм в жизни — это…", ["Рецепт", "Камень", "Снег", "Гитара"], 0, "Рецепт — отличный пример алгоритма."),
+        mc("Что быстрее: SSD или дискетка?", ["Дискетка", "SSD", "Они одинаковые", "Монитор"], 1, "SSD очень быстрый."),
+        mc("Где хранятся файлы надолго?", ["ОЗУ", "Диск/SSD/флешка", "Клавиатура", "Мышка"], 1, "ОЗУ временная, диск — надолго.")
+      ]
+    };
+  }
+
+  // ---------- Game Data ----------
+  const WORLDS = [
+    {
+      id:"info",
+      name:"Мир Информации",
+      missions:[
+        mc("Что такое информация?", ["То, что помогает узнать новое", "Только картинки", "Только числа", "Только звук"], 0,
+           "Информация — это сведения (данные), которые помогают что-то узнать."),
+        mc("Какой способ передачи информации самый быстрый на расстоянии?", ["Письмо голубем", "Телефон/интернет", "Записка", "Крик"], 1,
+           "Через интернет/телефон сигнал идёт очень быстро."),
+        mc("Выбери пример 'сообщения'.", ["Рюкзак", "Сообщение в чате", "Карандаш", "Окно"], 1,
+           "Сообщение — это то, что передают (текст, звук, картинка)."),
+        dragMatch(
+          "Перетащи в правильные группы: ВВОД / ВЫВОД",
+          ["Клавиатура","Мышь","Микрофон","Монитор","Колонки","Принтер"],
+          { "ВВОД":["Клавиатура","Мышь","Микрофон"], "ВЫВОД":["Монитор","Колонки","Принтер"] },
+          "Устройства ввода отправляют данные в компьютер, вывода — показывают/печатают/звучат."
+        ),
+        mc("Что такое 'данные'?", ["Сладости", "Записи/факты", "Только игры", "Только секреты"], 1,
+           "Данные — это то, что можно хранить и обрабатывать: числа, текст, картинки."),
+
+        mc("Какая информация бывает чаще всего?", ["Текст, звук, изображение", "Только текст", "Только звук", "Только числа"], 0,
+           "Информация бывает разной формы: текст, звук, изображение, видео."),
+        mc("Что такое “код”?", ["Секретный танец", "Способ записать информацию знаками", "Кнопка на мышке", "Игрушка"], 1,
+           "Код — это способ записать информацию знаками (буквы, цифры, 0 и 1)."),
+        mc("Как можно хранить информацию?", ["В тетради, на флешке, в памяти", "Только в голове", "Только на бумаге", "Никак"], 0,
+           "Хранить можно и на бумаге, и на устройствах, и в памяти человека."),
+        mc("Что такое “источник информации”?", ["Тот, кто сообщает", "Тот, кто слушает", "Кнопка Enter", "Папка"], 0,
+           "Источник — кто/что сообщает: учитель, книга, сайт, человек."),
+        mc("Что такое “получатель информации”?", ["Тот, кто принимает", "Тот, кто печатает", "Монитор", "Провод"], 0,
+           "Получатель — тот, кто принимает сообщение."),
+        mc("Какая информация относится к звуковой?", ["Песня", "Рисунок", "Текст в книге", "Число 7"], 0,
+           "Песня — это звук, значит звуковая информация."),
+        mc("Какая информация относится к графической?", ["Фотография", "Смс", "Шёпот", "Звонок"], 0,
+           "Фото/рисунок — графическая информация."),
+        mc("Что такое “данные на компьютере” проще всего назвать так:", ["То, что хранится в файлах", "Только игрушки", "Только кнопки", "Только экран"], 0,
+           "На компьютере данные обычно лежат в файлах.")
+      ]
+    },
+    {
+      id:"pc",
+      name:"Мир Компьютера",
+      missions:[
+        mc("Что делает процессор (CPU)?", ["Хранит всё как шкаф", "Думает и выполняет команды", "Печатает на бумаге", "Снимает видео"], 1,
+           "Процессор — 'мозг' компьютера: выполняет команды."),
+        mc("Где хранятся файлы надолго?", ["В оперативной памяти", "На диске/SSD/флешке", "В мониторе", "В мышке"], 1,
+           "ОЗУ — временно, диск/SSD/флешка — надолго."),
+        mc("Оперативная память (ОЗУ) нужна чтобы…", ["Временно держать данные во время работы", "Печатать", "Рисовать", "Смотреть кино без компьютера"], 0,
+           "ОЗУ помогает быстро работать программам, но после выключения очищается."),
+        mc("Программа — это…", ["Набор команд для компьютера", "Только картинка", "Клавиша", "Папка"], 0,
+           "Программа — инструкции, что делать компьютеру."),
+        mc("Что относится к программному обеспечению?", ["Монитор", "Клавиатура", "Игра/браузер", "Провод"], 2,
+           "ПО — это программы: игры, браузеры, редакторы."),
+
+        mc("Что такое “устройство ввода”?", ["То, чем вводят данные", "То, что печатает само", "То, что хранит файлы", "То, что светится"], 0,
+           "Ввод: клавиатура, мышь, микрофон, сканер."),
+        mc("Что такое “устройство вывода”?", ["То, что показывает результат", "То, что прячет информацию", "То, что ломает компьютер", "То, что делает звук в голове"], 0,
+           "Вывод: монитор, принтер, колонки."),
+        mc("Что делает “операционная система”?", ["Помогает компьютеру работать и запускать программы", "Только рисует", "Только играет музыку", "Только печатает"], 0,
+           "ОС — главная программа, которая управляет устройствами и программами."),
+        mc("Что лучше выключать правильно?", ["Компьютер через “Завершение работы”", "Просто выдернуть из розетки", "Ударить по кнопкам", "Закрыть глаза"], 0,
+           "Лучше завершать работу правильно, чтобы не потерять данные."),
+        mc("Что такое “ярлык” на рабочем столе?", ["Копия файла", "Ссылка/быстрый доступ к программе", "Вирус", "Флешка"], 1,
+           "Ярлык — это быстрый путь к программе/файлу."),
+        mc("Что такое “папка” в компьютере?", ["Место для хранения и порядка", "Кнопка выключения", "Монитор", "Сеть"], 0,
+           "Папка помогает хранить файлы по темам."),
+        mc("Что делает принтер?", ["Печатает на бумаге", "Считает примеры", "Хранит файлы", "Ускоряет интернет"], 0,
+           "Принтер — устройство вывода: печать."),
+        mc("Что такое “интернет” проще всего назвать так:", ["Сеть, которая соединяет компьютеры", "Большая мышка", "Кнопка на клавиатуре", "Экран"], 0,
+           "Интернет — сеть, которая соединяет устройства.")
+      ]
+    },
+    {
+      id:"algo",
+      name:"Мир Алгоритмов",
+      missions:[
+        orderSteps(
+          "Собери алгоритм “Почистить зубы” по шагам (перетащи в правильном порядке).",
+          ["Почистить щёткой", "Намочить щётку", "Нанести пасту", "Прополоскать рот"],
+          ["Намочить щётку","Нанести пасту","Почистить щёткой","Прополоскать рот"],
+          "Алгоритм — это порядок действий. Важен именно порядок!"
+        ),
+        mc("Алгоритм — это…", ["Кот", "Порядок действий для результата", "Случайность", "Только математика"], 1,
+           "Алгоритм — понятная инструкция шаг за шагом."),
+        mc("Что такое 'условие' в алгоритме?", ["Когда есть выбор: если… то…", "Когда громко", "Когда быстро", "Когда устал"], 0,
+           "Условие помогает выбрать действие: если идёт дождь — взять зонт."),
+        mc("Что такое 'повторение' (цикл)?", ["Один раз", "Делать одно и то же несколько раз", "Сломать компьютер", "Удалить игру"], 1,
+           "Цикл — повтор действий, например: сделать 10 приседаний."),
+        miniKeyboard(
+          "Клавиатурный тренажёр: набери слово точно",
+          ["алгоритм","компьютер","информация","файл","папка"],
+          "Печатать аккуратно — полезный навык 🙂"
+        ),
+
+        mc("Какой пример алгоритма самый понятный?", ["Рецепт", "Облако", "Стол", "Карандаш"], 0,
+           "Рецепт — шаги по порядку."),
+        mc("Если в алгоритме перепутать шаги, что бывает?", ["Результат может не получиться", "Всегда будет лучше", "Ничего не изменится", "Компьютер засмеётся"], 0,
+           "Порядок шагов очень важен."),
+        mc("Команда “если” нужна чтобы…", ["Сделать выбор", "Сделать музыку", "Удалить всё", "Сделать экран больше"], 0,
+           "“Если” — это условие: выбор действия."),
+        mc("Команда “повторить” нужна чтобы…", ["Сделать действие много раз", "Сделать один раз", "Спрятать файл", "Поменять пароль"], 0,
+           "Повторение — это цикл."),
+        mc("Алгоритм должен быть…", ["Понятным и точным", "Секретным и страшным", "Очень длинным", "Только про компьютеры"], 0,
+           "Алгоритм бывает и в жизни, и в компьютере."),
+        mc("Что такое “команда” в алгоритме?", ["Шаг-инструкция", "Песня", "Кнопка мыши", "Папка"], 0,
+           "Команда — это отдельный шаг."),
+        mc("Что такое “блок-схема” проще всего?", ["Рисунок, где показаны шаги", "Карта мира", "Список игр", "Секретный код"], 0,
+           "Блок-схема — рисунок алгоритма."),
+        mc("Что делает “исполнитель” алгоритма?", ["Выполняет команды", "Смотрит мультики", "Стирает файлы", "Ломает клавиатуру"], 0,
+           "Исполнитель (человек/робот/компьютер) выполняет команды.")
+      ]
+    },
+    {
+      id:"files",
+      name:"Мир Файлов и Папок",
+      missions:[
+        mc("Файл — это…", ["Кнопка", "Документ/картинка/музыка, сохранённые на устройстве", "Только папка", "Игрушка"], 1,
+           "Файл — единица хранения данных: текст, фото, видео и т.д."),
+        mc("Папка нужна чтобы…", ["Запускать интернет", "Сортировать файлы", "Сушить носки", "Играть в футбол"], 1,
+           "Папки помогают навести порядок."),
+        mc("Какое расширение чаще всего у картинки?", [".mp3", ".jpg/.png", ".docx", ".exe"], 1,
+           "Картинки обычно .jpg или .png."),
+        mc("Что безопаснее делать перед удалением важного файла?", ["Ничего", "Сделать копию (резерв)", "Переименовать и забыть", "Разозлиться"], 1,
+           "Лучше иметь копию: на флешке/облаке/диске."),
+        dragSort(
+          "Разложи по “полкам”: ТЕКСТ / ЗВУК / ВИДЕО",
+          [".txt",".docx",".mp3",".wav",".mp4",".avi"],
+          { "ТЕКСТ":[".txt",".docx"], "ЗВУК":[".mp3",".wav"], "ВИДЕО":[".mp4",".avi"] },
+          "Расширение помогает понять тип файла."
+        ),
+
+        mc("Что значит “сохранить файл”?", ["Записать на устройство", "Стереть", "Спрятать монитор", "Выключить звук"], 0,
+           "Сохранение — запись на диск/флешку/в облако."),
+        mc("Что такое “облако” (Cloud)?", ["Хранилище в интернете", "Настоящее облако", "Только погода", "Игровая кнопка"], 0,
+           "Облако — хранение файлов через интернет."),
+        mc("Какая папка удобнее: всё в одной или по темам?", ["По темам", "Всё в одной"], 0,
+           "По темам легче найти: Фото, Учёба, Игры."),
+        mc("Что такое “копировать”?", ["Сделать вторую такую же копию", "Удалить", "Переименовать", "Сломать"], 0,
+           "Копирование создаёт дубликат."),
+        mc("Что такое “переместить”?", ["Перекинуть в другое место", "Сделать копию", "Сжать файл", "Поставить пароль"], 0,
+           "Перемещение — файл меняет папку/место."),
+        mc("Если файл называется “реферат.docx”, что это?", ["Текстовый документ", "Песня", "Видео", "Игра"], 0,
+           ".docx — это документ (текст)."),
+        mc("Если файл называется “песня.mp3”, что это?", ["Звук/музыка", "Картинка", "Текст", "Папка"], 0,
+           ".mp3 — звуковой файл."),
+        mc("Что лучше сделать для порядка?", ["Переименовать файлы понятно", "Делать названия случайно", "Ничего не сортировать", "Удалять всё"], 0,
+           "Понятные названия помогают быстро находить нужное.")
+      ]
+    },
+    {
+      id:"safety",
+      name:"Мир Безопасности",
+      missions:[
+        mc("Какой пароль лучше?", ["12345", "qwerty", "Котик", "R7!mA_29*Z"], 3,
+           "Сильный пароль — длинный, с разными символами."),
+        mc("Что делать, если пришло странное сообщение со ссылкой “СРОЧНО нажми!”?", ["Нажать сразу", "Показать взрослому/не нажимать", "Разослать всем", "Удалить антивирус"], 1,
+           "Подозрительные ссылки — опасно. Лучше спросить взрослого."),
+        mc("Личные данные — это…", ["Имя, адрес, пароль, телефон", "Любая игра", "Любая песня", "Цвет носков"], 0,
+           "Личные данные нельзя раздавать всем подряд."),
+        mc("Правило общения в интернете:", ["Можно обижать", "Пиши вежливо и уважительно", "Пиши всё капсом", "Всегда спорь"], 1,
+           "Сетевой этикет — уважение и безопасность."),
+
+        mc("Что лучше делать с паролем?", ["Никому не говорить", "Писать всем в чат", "Ставить 1111", "Делиться в комментариях"], 0,
+           "Пароль — как ключ. Его не раздают."),
+        mc("Обновления на компьютере нужны чтобы…", ["Исправлять ошибки и защищать", "Замедлять специально", "Удалять игры", "Ломать интернет"], 0,
+           "Обновления часто закрывают “дыры” безопасности."),
+        mc("Что такое вирус (в компьютере)?", ["Плохая программа, которая мешает", "Герой игры", "Кнопка", "Папка"], 0,
+           "Компьютерный вирус — вредная программа."),
+        mc("Что делать, если просят “логин и пароль” на незнакомом сайте?", ["Не вводить, спросить взрослого", "Ввести быстро", "Отправить другу", "Сделать фото пароля"], 0,
+           "На незнакомых сайтах личные данные вводить нельзя."),
+        mc("Правило в интернете:", ["Не обижать и не писать лишнего о себе", "Всегда спорить", "Всегда нажимать ссылки", "Всегда писать капсом"], 0,
+           "Вежливость и безопасность — главное."),
+        mc("Что такое “фишинг” проще всего?", ["Обман, чтобы украсть пароль", "Рыбалка", "Видеоигра", "Папка"], 0,
+           "Фишинг — обманные сайты/сообщения, чтобы выманить данные."),
+        mc("Если ты видишь чужую личную информацию в чате, что лучше?", ["Не пересылать и сказать взрослому", "Разослать всем", "Смеяться", "Сделать мем"], 0,
+           "Чужие данные нельзя распространять."),
+        mc("Какое правило самое главное?", ["Если сомневаюсь — спрашиваю взрослого", "Нажимай всё подряд", "Пароль всем друзьям", "Обновления выключить"], 0,
+           "Это самый безопасный подход для детей."),
+        finalBoss()
+      ]
+    }
+  ];
+
+  // ---------- State ----------
+  const state = {
+    started:false,
+    player:"Гость",
+    score:0,
+    lives:3,
+    streak:0,
+    totalMissions: WORLDS.reduce((s,w)=>s+w.missions.length,0),
+    done:0,
+    worldIndex:0,
+    missionIndex:0,
+    timeTotalSec: 60*60,
+    timeLeftSec: 60*60,
+    timer:null,
+    locked:false,
+    achievements:{ firstWin:false, streak5:false, noLivesLost:false, bossWin:false, explorer:false },
+    livesLost:0,
+  };
+
+  // ---------- Achievements ----------
+  const ACHS = [
+    {key:"firstWin", icon:"🎉", name:"Первый успех", desc:"Ответить правильно хотя бы 1 раз."},
+    {key:"streak5", icon:"🔥", name:"Огонёк", desc:"Серия из 5 правильных подряд."},
+    {key:"noLivesLost", icon:"🛡️", name:"Без потерь", desc:"Пройти игру без потери жизней."},
+    {key:"bossWin", icon:"🏆", name:"Победа над Боссом", desc:"Победить Вирус-Хаос."},
+    {key:"explorer", icon:"🗺️", name:"Исследователь", desc:"Открыть все миры."},
+  ];
+
+  function renderAchievements(){
+    const box = $("achievements");
+    box.innerHTML = "";
+    for(const a of ACHS){
+      const unlocked = !!state.achievements[a.key];
+      const div = document.createElement("div");
+      div.className = "ach" + (unlocked ? "" : " locked");
+      div.innerHTML = `
+        <div class="trophy">${a.icon}</div>
+        <div>
+          <div class="name">${escapeHtml(a.name)}${unlocked ? " ✅" : ""}</div>
+          <div class="desc">${escapeHtml(a.desc)}</div>
+        </div>
+      `;
+      box.appendChild(div);
+    }
+  }
+
+  // ---------- UI ----------
+  function setTopTags(){
+    const world = WORLDS[state.worldIndex];
+    $("worldTag").textContent = "🌍 Мир: " + (world ? world.name : "—");
+    $("missionTag").textContent = "🎯 Миссия: " + (state.started ? (state.done+1) + " из " + state.totalMissions : "—");
+  }
+
+  function updateStats(){
+    $("playerNamePill").textContent = state.player;
+    $("score").textContent = state.score;
+    $("lives").textContent = state.lives;
+    $("streak").textContent = state.streak;
+
+    $("progressText").textContent = `${state.done}/${state.totalMissions}`;
+    const pct = state.totalMissions ? (state.done/state.totalMissions)*100 : 0;
+    $("progressBar").style.width = pct.toFixed(1) + "%";
+
+    $("timeLeft").textContent = formatTime(state.timeLeftSec);
+    setTopTags();
+    renderAchievements();
+  }
+
+  function formatTime(sec){
+    sec = Math.max(0, sec|0);
+    const m = String(Math.floor(sec/60)).padStart(2,"0");
+    const s = String(sec%60).padStart(2,"0");
+    return `${m}:${s}`;
+  }
+
+  function resetGame(){
+    state.started=false;
+    state.score=0;
+    state.lives=3;
+    state.streak=0;
+    state.done=0;
+    state.worldIndex=0;
+    state.missionIndex=0;
+    state.timeLeftSec = state.timeTotalSec;
+    state.locked=false;
+    state.livesLost=0;
+    state.achievements = {firstWin:false, streak5:false, noLivesLost:false, bossWin:false, explorer:false};
+    if(state.timer){clearInterval(state.timer); state.timer=null;}
+    $("screenTitle").textContent = "Добро пожаловать!";
+    $("screenSub").textContent =
+      "Нажми «Старт». Выбирай ответы, перетаскивай карточки и собирай алгоритмы. За ошибки снимается жизнь. У тебя есть 60 минут, чтобы спасти Байтоград!";
+    $("content").innerHTML = startScreen();
+    updateStats();
+  }
+
+  function startGame(){
+    if(state.started) return;
+    state.started = true;
+    if(state.player==="Гость"){
+      const name = prompt("Как тебя зовут? (можно коротко)", "Супер-ученик");
+      if(name && name.trim()) state.player = name.trim().slice(0,18);
+    }
+    state.timer = setInterval(() => {
+      if(!state.started) return;
+      state.timeLeftSec--;
+      if(state.timeLeftSec <= 0){
+        state.timeLeftSec = 0;
+        updateStats();
+        endGame(false, "Время закончилось ⏰ Но ты всё равно молодец — попробуй ещё раз!");
+        return;
+      }
+      updateStats();
+    }, 1000);
+
+    loadMission();
+    updateStats();
+    toast("Квест начался! Удачи 😄","🚀");
+  }
+
+  function currentMission(){
+    const w = WORLDS[state.worldIndex];
+    return w?.missions?.[state.missionIndex];
+  }
+
+  function advance(){
+    state.done++;
+    const w = WORLDS[state.worldIndex];
+    if(state.missionIndex < w.missions.length-1){
+      state.missionIndex++;
+    }else{
+      state.worldIndex++;
+      state.missionIndex = 0;
+      if(state.worldIndex >= WORLDS.length){
+        endGame(true, "Город Байтоград спасён! Ты прошёл весь квест 🎉");
+        return;
+      }else{
+        toast("Новый мир открыт!","🗺️");
+        if(state.worldIndex === WORLDS.length-1){
+          state.achievements.explorer = true;
+        }
+      }
+    }
+    loadMission();
+    updateStats();
+  }
+
+  function reward(points){
+    state.score += points;
+    updateStats();
+  }
+
+  function loseLife(){
+    state.lives--;
+    state.livesLost++;
+    state.streak = 0;
+    beep("bad");
+    updateStats();
+    if(state.lives <= 0){
+      endGame(false, "Ой… жизни закончились ❤️‍🩹 Но ты уже многому научился. Попробуешь заново?");
+    }
+  }
+
+  function winCheckAchievements(){
+    if(!state.achievements.firstWin){
+      state.achievements.firstWin = true;
+      toast("Достижение: Первый успех!","🎉");
+    }
+    if(state.streak >= 5 && !state.achievements.streak5){
+      state.achievements.streak5 = true;
+      toast("Достижение: Огонёк!","🔥");
+    }
+  }
+
+  // ---------- Сертификат (для скрина) ----------
+  function scoreRank(score){
+    if(score >= 450) return "💎 Мастер";
+    if(score >= 320) return "🚀 Отличник";
+    if(score >= 220) return "⭐ Умница";
+    return "💡 Исследователь";
+  }
+
+  function showCertificate({player, score, done, total, minutesSpent, won}){
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("ru-RU", { year:"numeric", month:"long", day:"numeric" });
+
+    $("certTitle").textContent = won ? "СЕРТИФИКАТ ПОБЕДИТЕЛЯ" : "СЕРТИФИКАТ УЧАСТНИКА";
+    $("certSubtitle").textContent = won
+      ? "за успешное прохождение квеста по информатике"
+      : "за участие в квесте по информатике и отличную попытку";
+
+    $("certPerson").textContent = player;
+    $("certScore").textContent = `⭐ ${score} • ${scoreRank(score)}`;
+    $("certProgress").textContent = `${done}/${total}`;
+    $("certTime").textContent = `${minutesSpent} мин`;
+    $("certDate").textContent = dateStr;
+
+    const overlay = $("certOverlay");
+    overlay.classList.add("show");
+    overlay.setAttribute("aria-hidden", "false");
+    toast("Сертификат открыт — можно делать скрин 📸","🏅");
+  }
+
+  function hideCertificate(){
+    const overlay = $("certOverlay");
+    overlay.classList.remove("show");
+    overlay.setAttribute("aria-hidden", "true");
+  }
+
+  $("certHideBtn").onclick = hideCertificate;
+  $("certOverlay").addEventListener("click", (e)=>{
+    if(e.target === $("certOverlay")) hideCertificate();
+  });
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape") hideCertificate();
+  });
+
+  // ---------- Screens ----------
+  function startScreen(){
+    return `
+      <div class="card">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <div>
+            <div class="big">🚀 Миссия: Спаси Байтоград</div>
+            <div class="hint">Тебе нужно пройти 5 миров и победить Босса. За правильные ответы — очки, за ошибки — минус жизнь.</div>
+          </div>
+          <div class="trophy">🧩</div>
+        </div>
+        <div style="margin-top:12px" class="grid2">
+          <div class="msg"><b>Как играть:</b> выбирай ответ, перетаскивай карточки, собирай алгоритмы.</div>
+          <div class="msg"><b>Фишка:</b> серия правильных ответов даёт больше очков!</div>
+          <div class="msg"><b>Цель:</b> удержать 3 жизни и набрать максимум ⭐.</div>
+          <div class="msg"><b>На час:</b> можно играть одному или всем классом по очереди.</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function helpScreen(){
+    return `
+      <div class="card">
+        <div class="big">📌 Правила</div>
+        <div class="hint" style="margin-top:10px; line-height:1.5">
+          1) У тебя <b>3 жизни</b>. Ошибка — минус жизнь.<br>
+          2) За правильные ответы получаешь <b>очки ⭐</b>.<br>
+          3) За серию правильных ответов растёт <b>🔥 серия</b> — очки больше.<br>
+          4) Есть задания с <b>перетаскиванием</b> и <b>порядком шагов</b>.<br>
+          5) На весь квест — <b>60 минут</b>. Но можно играть и меньше, как тренировку.<br><br>
+          Если что-то не получается — это нормально. Цель не “идеально”, а <b>понять</b> 🙂
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button id="backToGame">Назад</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- Mission renderer ----------
+  function loadMission(){
+    const world = WORLDS[state.worldIndex];
+    const mission = currentMission();
+    if(!mission) return;
+
+    $("screenTitle").textContent = world.name;
+    $("screenSub").textContent = "Выполни задание, чтобы вернуть городу порядок!";
+    setTopTags();
+
+    let html = "";
+    if(mission.type === "mc") html = renderMC(mission);
+    else if(mission.type === "dragMatch") html = renderDragMatch(mission);
+    else if(mission.type === "orderSteps") html = renderOrderSteps(mission);
+    else if(mission.type === "keyboard") html = renderKeyboard(mission);
+    else if(mission.type === "dragSort") html = renderDragSort(mission);
+    else if(mission.type === "boss") html = renderBoss(mission);
+
+    $("content").innerHTML = html;
+
+    if(mission.type === "mc") bindMC(mission);
+    if(mission.type === "dragMatch") bindDragMatch(mission);
+    if(mission.type === "orderSteps") bindOrderSteps(mission);
+    if(mission.type === "keyboard") bindKeyboard(mission);
+    if(mission.type === "dragSort") bindDragSort(mission);
+    if(mission.type === "boss") bindBoss(mission);
+
+    updateStats();
+  }
+
+  function renderMC(m){
+    const opts = shuffle(m.options.map((t, i)=>({t, i})));
+    const letters = ["A","B","C","D"];
+    return `
+      <div class="card">
+        <div class="row">
+          <span class="tag">🧠 Викторина</span>
+          <span class="tag">+ очки</span>
+        </div>
+        <div class="question">${escapeHtml(m.q)}</div>
+        <div class="choices" id="choices">
+          ${opts.map((o, idx)=>`
+            <button class="choice" data-idx="${o.i}">
+              <span class="kbd">${letters[idx]||"•"}</span> ${escapeHtml(o.t)}
+            </button>
+          `).join("")}
+        </div>
+        <div id="feedback" class="hint"></div>
+      </div>
+    `;
+  }
+
+  function bindMC(m){
+    const choices = Array.from(document.querySelectorAll(".choice"));
+    const fb = $("feedback");
+    let answered = false;
+    choices.forEach(btn => {
+      btn.onclick = () => {
+        if(answered || state.locked) return;
+        answered = true;
+        const picked = Number(btn.dataset.idx);
+        const correct = picked === m.correctIndex;
+        state.locked = true;
+
+        choices.forEach(b=>{
+          const idx = Number(b.dataset.idx);
+          if(idx === m.correctIndex) b.classList.add("correct");
+        });
+
+        if(correct){
+          btn.classList.add("correct");
+          state.streak++;
+          const bonus = 10 + clamp(state.streak, 0, 8);
+          reward(bonus);
+          beep("good");
+          fb.innerHTML = `<div class="msg good"><b>Верно!</b> +${bonus} ⭐<br>${escapeHtml(m.explanation)}</div>`;
+          winCheckAchievements();
+        }else{
+          btn.classList.add("wrong");
+          fb.innerHTML = `<div class="msg bad"><b>Почти.</b> Правильный ответ подсвечен ✅<br>${escapeHtml(m.explanation)}</div>`;
+          loseLife();
+        }
+
+        setTimeout(()=>{ state.locked=false; if(state.started) advance(); }, 1200);
+      };
+    });
+  }
+
+  // Drag helpers
+  function makeDraggable(el, onDrop){
+    el.draggable = true;
+    el.addEventListener("dragstart", (e)=>{
+      e.dataTransfer.setData("text/plain", el.dataset.value || el.textContent);
+      e.dataTransfer.effectAllowed = "move";
+    });
+
+    let ghost=null;
+    el.addEventListener("pointerdown", (e)=>{
+      if(e.pointerType==="mouse") return;
+      ghost = el.cloneNode(true);
+      ghost.style.position="fixed";
+      ghost.style.left = e.clientX+"px";
+      ghost.style.top  = e.clientY+"px";
+      ghost.style.transform="translate(-50%,-50%) scale(1.02)";
+      ghost.style.opacity="0.9";
+      ghost.style.zIndex="9999";
+      ghost.style.pointerEvents="none";
+      document.body.appendChild(ghost);
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e)=>{
+      if(!ghost) return;
+      ghost.style.left = e.clientX+"px";
+      ghost.style.top = e.clientY+"px";
+    });
+    el.addEventListener("pointerup", (e)=>{
+      if(!ghost) return;
+      const elem = document.elementFromPoint(e.clientX, e.clientY);
+      const drop = elem?.closest?.("[data-dropzone='1']");
+      if(drop){
+        onDrop(drop, el.dataset.value || el.textContent);
+      }
+      ghost.remove(); ghost=null;
+    });
+  }
+
+  function allowDrop(zone){
+    zone.addEventListener("dragover",(e)=>{e.preventDefault(); zone.style.filter="brightness(0.98)";});
+    zone.addEventListener("dragleave",()=>{zone.style.filter="";});
+    zone.addEventListener("drop",(e)=>{
+      e.preventDefault();
+      zone.style.filter="";
+      const val = e.dataTransfer.getData("text/plain");
+      if(zone._onDrop) zone._onDrop(zone, val);
+    });
+  }
+
+  // --- dragMatch ---
+  function renderDragMatch(m){
+    const groupNames = Object.keys(m.groups);
+    return `
+      <div class="card">
+        <div class="row">
+          <span class="tag">🧲 Перетаскивание</span>
+          <span class="tag">Устройства</span>
+        </div>
+        <div class="question">${escapeHtml(m.title)}</div>
+
+        <div class="grid2">
+          <div>
+            <div class="hint"><b>Карточки:</b> перетащи в нужную группу</div>
+            <div class="dropZone" data-dropzone="1" id="pool"></div>
+          </div>
+
+          <div>
+            ${groupNames.map(g=>{
+              const gid = safeId(g);
+              return `
+                <div style="margin-bottom:10px">
+                  <div class="hint"><b>${escapeHtml(g)}</b></div>
+                  <div class="dropZone" data-dropzone="1" data-group="${escapeHtml(g)}" id="zone_${gid}"></div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button id="checkDrag">Проверить</button>
+          <button class="secondary" id="resetDrag">Сброс</button>
+        </div>
+        <div id="dragFeedback" class="hint"></div>
+      </div>
+    `;
+  }
+
+  function bindDragMatch(m){
+    const pool = $("pool");
+    const groupNames = Object.keys(m.groups);
+    const zones = groupNames.map(g => $("zone_"+safeId(g)));
+    const feedback = $("dragFeedback");
+    const placed = new Map();
+
+    const makeChip = (text) => {
+      const c = document.createElement("div");
+      c.className = "chip";
+      c.textContent = text;
+      c.dataset.value = text;
+      makeDraggable(c, (dropZone, val)=>{
+        if(state.locked) return;
+        const group = dropZone.dataset.group || "POOL";
+        placed.set(val, group);
+        dropZone.appendChild(c);
+      });
+      return c;
+    };
+
+    pool.innerHTML = "";
+    m.items.forEach(it => pool.appendChild(makeChip(it)));
+
+    [pool, ...zones].forEach(z=>{
+      allowDrop(z);
+      z._onDrop = (dropZone, val) => {
+        const chip = [...document.querySelectorAll(".chip")].find(x => (x.dataset.value||x.textContent)===val);
+        if(!chip) return;
+        const group = dropZone.dataset.group || "POOL";
+        placed.set(val, group);
+        dropZone.appendChild(chip);
+      };
+    });
+
+    $("resetDrag").onclick = () => {
+      if(state.locked) return;
+      feedback.innerHTML = "";
+      placed.clear();
+      pool.innerHTML = "";
+      m.items.forEach(it => pool.appendChild(makeChip(it)));
+      zones.forEach(z=>z.innerHTML="");
+    };
+
+    $("checkDrag").onclick = () => {
+      if(state.locked) return;
+      state.locked = true;
+
+      let correctCount = 0;
+      const total = m.items.length;
+
+      for(const item of m.items){
+        const got = placed.get(item) || "POOL";
+        const right = Object.entries(m.groups).find(([g, arr]) => arr.includes(item))?.[0];
+        if(got === right) correctCount++;
+      }
+
+      if(correctCount === total){
+        state.streak++;
+        const bonus = 14 + clamp(state.streak, 0, 8);
+        reward(bonus);
+        beep("good");
+        feedback.innerHTML = `<div class="msg good"><b>Идеально!</b> +${bonus} ⭐<br>${escapeHtml(m.explanation)}</div>`;
+        winCheckAchievements();
+      }else{
+        feedback.innerHTML = `<div class="msg bad"><b>Почти.</b> Правильно: ${correctCount}/${total}.<br>${escapeHtml(m.explanation)}</div>`;
+        loseLife();
+      }
+
+      setTimeout(()=>{ state.locked=false; if(state.started) advance(); }, 1200);
+    };
+  }
+
+  // --- orderSteps ---
+  function renderOrderSteps(m){
+    return `
+      <div class="card">
+        <div class="row">
+          <span class="tag">🧩 Алгоритм</span>
+          <span class="tag">Порядок шагов</span>
+        </div>
+        <div class="question">${escapeHtml(m.title)}</div>
+
+        <div class="grid2">
+          <div>
+            <div class="hint"><b>Шаги:</b> перетащи в “Порядок”</div>
+            <div class="dropZone" data-dropzone="1" id="stepsPool"></div>
+          </div>
+          <div>
+            <div class="hint"><b>Порядок:</b> слева направо</div>
+            <div class="dropZone" data-dropzone="1" id="stepsOrder"></div>
+            <div class="hint" style="margin-top:8px">Можно менять местами: просто перетащи шаг в нужное место (последним).</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button id="checkOrder">Проверить</button>
+          <button class="secondary" id="resetOrder">Сброс</button>
+        </div>
+        <div id="orderFeedback" class="hint"></div>
+      </div>
+    `;
+  }
+
+  function bindOrderSteps(m){
+    const pool = $("stepsPool");
+    const order = $("stepsOrder");
+    const feedback = $("orderFeedback");
+
+    const getOrderArr = () => [...order.querySelectorAll(".chip")].map(x=>x.dataset.value||x.textContent);
+
+    const makeChip = (text) => {
+      const c = document.createElement("div");
+      c.className = "chip";
+      c.textContent = text;
+      c.dataset.value = text;
+      makeDraggable(c, (dropZone)=>{
+        if(state.locked) return;
+        dropZone.appendChild(c);
+      });
+      return c;
+    };
+
+    const reset = () => {
+      if(state.locked) return;
+      feedback.innerHTML = "";
+      pool.innerHTML = "";
+      order.innerHTML = "";
+      shuffle(m.steps).forEach(s=>pool.appendChild(makeChip(s)));
+    };
+
+    reset();
+    [pool, order].forEach(z=>{
+      allowDrop(z);
+      z._onDrop = (dropZone, val) => {
+        const chip = [...document.querySelectorAll(".chip")].find(x => (x.dataset.value||x.textContent)===val);
+        if(!chip) return;
+        dropZone.appendChild(chip);
+      };
+    });
+
+    $("resetOrder").onclick = reset;
+
+    $("checkOrder").onclick = () => {
+      if(state.locked) return;
+      state.locked = true;
+
+      const arr = getOrderArr();
+      const ok = arr.length === m.correctOrder.length && arr.every((x,i)=>x===m.correctOrder[i]);
+
+      if(ok){
+        state.streak++;
+        const bonus = 16 + clamp(state.streak, 0, 8);
+        reward(bonus);
+        beep("good");
+        feedback.innerHTML = `<div class="msg good"><b>Отлично!</b> +${bonus} ⭐<br>${escapeHtml(m.explanation)}</div>`;
+        winCheckAchievements();
+      }else{
+        feedback.innerHTML = `<div class="msg bad"><b>Не совсем.</b> Правильный порядок такой: <b>${m.correctOrder.map(escapeHtml).join(" → ")}</b><br>${escapeHtml(m.explanation)}</div>`;
+        loseLife();
+      }
+      setTimeout(()=>{ state.locked=false; if(state.started) advance(); }, 1300);
+    };
+  }
+
+  // --- keyboard ---
+  function renderKeyboard(m){
+    return `
+      <div class="card">
+        <div class="row">
+          <span class="tag">⌨️ Печать</span>
+          <span class="tag">Внимательность</span>
+        </div>
+        <div class="question">${escapeHtml(m.title)}</div>
+
+        <div class="msg">${escapeHtml(m.explanation)}</div>
+
+        <div style="margin-top:12px" class="card" style="box-shadow:none;border:1px solid rgba(0,0,0,.08)">
+          <div class="hint">Набери слово:</div>
+          <div class="big" id="targetWord">—</div>
+          <div class="hint">Твой ввод:</div>
+          <input id="kbdInput" style="width:100%; padding:12px; border-radius:14px; border:1px solid rgba(0,0,0,.14); font-size:16px; font-weight:800" placeholder="Пиши тут…" autocomplete="off" />
+          <div class="row" style="margin-top:10px">
+            <button id="kbdCheck">Проверить</button>
+            <button class="secondary" id="kbdSkip">Другое слово</button>
+          </div>
+          <div id="kbdFeedback" class="hint"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindKeyboard(m){
+    const targetEl = $("targetWord");
+    const input = $("kbdInput");
+    const fb = $("kbdFeedback");
+    let words = shuffle(m.words);
+    let idx=0;
+
+    const pick = () => {
+      targetEl.textContent = words[idx % words.length];
+      input.value = "";
+      fb.innerHTML = "";
+      setTimeout(()=>input.focus(), 50);
+    };
+    pick();
+
+    $("kbdSkip").onclick = () => {
+      if(state.locked) return;
+      idx++;
+      pick();
+      toast("Новое слово!","🔁");
+    };
+
+    $("kbdCheck").onclick = () => {
+      if(state.locked) return;
+      state.locked = true;
+      const target = targetEl.textContent.trim();
+      const got = input.value.trim();
+      const ok = got === target;
+
+      if(ok){
+        state.streak++;
+        const bonus = 12 + clamp(state.streak, 0, 8);
+        reward(bonus);
+        beep("good");
+        fb.innerHTML = `<div class="msg good"><b>Красиво!</b> +${bonus} ⭐</div>`;
+        winCheckAchievements();
+        setTimeout(()=>{ state.locked=false; if(state.started) advance(); }, 900);
+      }else{
+        fb.innerHTML = `<div class="msg bad"><b>Почти.</b> Нужно: <b>${escapeHtml(target)}</b> (проверь буквы).<br>Подсказка: не спеши 🙂</div>`;
+        loseLife();
+        setTimeout(()=>{ state.locked=false; if(state.started) advance(); }, 1200);
+      }
+    };
+
+    input.addEventListener("keydown",(e)=>{
+      if(e.key==="Enter") $("kbdCheck").click();
+    });
+  }
+
+  // --- dragSort ---
+  function renderDragSort(m){
+    const groupNames = Object.keys(m.groups);
+    return `
+      <div class="card">
+        <div class="row">
+          <span class="tag">🗂️ Файлы</span>
+          <span class="tag">Сортировка</span>
+        </div>
+        <div class="question">${escapeHtml(m.title)}</div>
+
+        <div class="grid2">
+          <div>
+            <div class="hint"><b>Карточки:</b></div>
+            <div class="dropZone" data-dropzone="1" id="sortPool"></div>
+          </div>
+          <div>
+            ${groupNames.map(g=>{
+              const gid = safeId(g);
+              return `
+                <div style="margin-bottom:10px">
+                  <div class="hint"><b>${escapeHtml(g)}</b></div>
+                  <div class="dropZone" data-dropzone="1" data-group="${escapeHtml(g)}" id="sort_${gid}"></div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button id="checkSort">Проверить</button>
+          <button class="secondary" id="resetSort">Сброс</button>
+        </div>
+        <div id="sortFeedback" class="hint"></div>
+      </div>
+    `;
+  }
+
+  function bindDragSort(m){
+    const pool = $("sortPool");
+    const groupNames = Object.keys(m.groups);
+    const zones = groupNames.map(g => $("sort_"+safeId(g)));
+    const feedback = $("sortFeedback");
+    const placed = new Map();
+
+    const makeChip = (text) => {
+      const c = document.createElement("div");
+      c.className = "chip small";
+      c.textContent = text;
+      c.dataset.value = text;
+      makeDraggable(c, (dropZone, val)=>{
+        if(state.locked) return;
+        const group = dropZone.dataset.group || "POOL";
+        placed.set(val, group);
+        dropZone.appendChild(c);
+      });
+      return c;
+    };
+
+    const reset = () => {
+      if(state.locked) return;
+      placed.clear();
+      feedback.innerHTML = "";
+      pool.innerHTML = "";
+      zones.forEach(z=>z.innerHTML="");
+      shuffle(m.items).forEach(it => pool.appendChild(makeChip(it)));
+    };
+
+    reset();
+
+    [pool, ...zones].forEach(z=>{
+      allowDrop(z);
+      z._onDrop = (dropZone, val) => {
+        const chip = [...document.querySelectorAll(".chip")].find(x => (x.dataset.value||x.textContent)===val);
+        if(!chip) return;
+        const group = dropZone.dataset.group || "POOL";
+        placed.set(val, group);
+        dropZone.appendChild(chip);
+      };
+    });
+
+    $("resetSort").onclick = reset;
+
+    $("checkSort").onclick = () => {
+      if(state.locked) return;
+      state.locked = true;
+
+      let correctCount = 0;
+      const total = m.items.length;
+      for(const item of m.items){
+        const got = placed.get(item) || "POOL";
+        const right = Object.entries(m.groups).find(([g, arr]) => arr.includes(item))?.[0];
+        if(got === right) correctCount++;
+      }
+
+      if(correctCount === total){
+        state.streak++;
+        const bonus = 15 + clamp(state.streak, 0, 8);
+        reward(bonus);
+        beep("good");
+        feedback.innerHTML = `<div class="msg good"><b>Супер!</b> +${bonus} ⭐<br>${escapeHtml(m.explanation)}</div>`;
+        winCheckAchievements();
+      }else{
+        feedback.innerHTML = `<div class="msg bad"><b>Есть ошибки.</b> Правильно: ${correctCount}/${total}.<br>${escapeHtml(m.explanation)}</div>`;
+        loseLife();
+      }
+      setTimeout(()=>{ state.locked=false; if(state.started) advance(); }, 1200);
+    };
+  }
+
+  // --- Boss ---
+  function renderBoss(b){
+    return `
+      <div class="card">
+        <div class="row">
+          <span class="tag">👾 Финал</span>
+          <span class="tag">6 быстрых вопросов</span>
+        </div>
+        <div class="question">${escapeHtml(b.title)}</div>
+        <div class="msg">${escapeHtml(b.story)}</div>
+
+        <div class="card" style="margin-top:12px; box-shadow:none">
+          <div class="hint">Раунд: <b id="bossRound">1</b> / ${b.rounds.length}</div>
+          <div id="bossArea" style="margin-top:10px"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindBoss(b){
+    let round = 0;
+
+    const showRound = () => {
+      $("bossRound").textContent = String(round+1);
+      const m = b.rounds[round];
+
+      const opts = shuffle(m.options.map((t, i)=>({t, i})));
+      const letters = ["A","B","C","D"];
+      $("bossArea").innerHTML = `
+        <div class="question">${escapeHtml(m.q)}</div>
+        <div class="choices" id="bossChoices">
+          ${opts.map((o, idx)=>`
+            <button class="choice" data-idx="${o.i}">
+              <span class="kbd">${letters[idx]||"•"}</span> ${escapeHtml(o.t)}
+            </button>
+          `).join("")}
+        </div>
+        <div id="bossFeedback" class="hint"></div>
+      `;
+
+      const fb = $("bossFeedback");
+      const choices = Array.from(document.querySelectorAll("#bossChoices .choice"));
+      let answered=false;
+
+      choices.forEach(btn=>{
+        btn.onclick = () => {
+          if(answered || state.locked) return;
+          answered=true;
+          state.locked=true;
+
+          const picked = Number(btn.dataset.idx);
+          const correct = picked === m.correctIndex;
+
+          choices.forEach(bn=>{
+            const idx = Number(bn.dataset.idx);
+            if(idx === m.correctIndex) bn.classList.add("correct");
+          });
+
+          if(correct){
+            btn.classList.add("correct");
+            state.streak++;
+            const bonus = 18 + clamp(state.streak, 0, 10);
+            reward(bonus);
+            beep("good");
+            fb.innerHTML = `<div class="msg good"><b>Верно!</b> +${bonus} ⭐</div>`;
+            winCheckAchievements();
+          }else{
+            btn.classList.add("wrong");
+            fb.innerHTML = `<div class="msg bad"><b>Ошибка!</b> Босс бьёт…</div>`;
+            loseLife();
+          }
+
+          setTimeout(()=>{
+            state.locked=false;
+            if(state.lives<=0 || !state.started) return;
+            round++;
+            if(round >= b.rounds.length){
+              state.achievements.bossWin = true;
+              toast("Достижение: Победа над Боссом!","🏆");
+              endGame(true, "Ты победил Вирус-Хаос и спас Байтоград! 🏆");
+              return;
+            }
+            showRound();
+          }, 850);
+        };
+      });
+    };
+
+    showRound();
+  }
+
+  // ---------- End game ----------
+  function endGame(won, message){
+    state.started = false;
+    if(state.timer){clearInterval(state.timer); state.timer=null;}
+
+    if(won && state.livesLost === 0){
+      state.achievements.noLivesLost = true;
+    }
+
+    $("screenTitle").textContent = won ? "Победа!" : "Игра окончена";
+    $("screenSub").textContent = message;
+
+    const minutesSpent = Math.floor((state.timeTotalSec - state.timeLeftSec)/60);
+
+    const content = `
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <div class="big">${won ? "🏆" : "💡"} Итоги</div>
+            <div class="hint">Игрок: <b>${escapeHtml(state.player)}</b> • Время в игре: <b>${minutesSpent} мин</b></div>
+          </div>
+          <div class="trophy">${won ? "🏆" : "🧠"}</div>
+        </div>
+        <div style="margin-top:10px" class="grid2">
+          <div class="msg good"><b>Очки:</b> ${state.score} ⭐</div>
+          <div class="msg"><b>Пройдено:</b> ${state.done}/${state.totalMissions}</div>
+          <div class="msg ${state.livesLost===0 ? "good":""}"><b>Потери жизней:</b> ${state.livesLost}</div>
+          <div class="msg"><b>Лучшее правило:</b> “Сомневаюсь — спрашиваю взрослого.”</div>
+        </div>
+        <div style="margin-top:12px" class="row">
+          <button id="playAgain">Играть ещё раз</button>
+          <button class="secondary" id="review">Повторить</button>
+          <button class="ghost" id="showCert">🏅 Показать сертификат</button>
+        </div>
+        <div class="hint" style="margin-top:8px">Совет: для скрина сертификата нажми <b>Win + Shift + S</b>.</div>
+      </div>
+      <div class="card">
+        <div style="font-weight:900; margin-bottom:8px">Мини-шпаргалка (что ты повторил)</div>
+        <div class="hint">
+          • Информация и данные • Ввод/вывод • Компьютер: CPU, ОЗУ, диск • Файлы и расширения • Алгоритмы: порядок, условие, повторение • Безопасность и пароли
+        </div>
+      </div>
+    `;
+    $("content").innerHTML = content;
+
+    $("playAgain").onclick = () => resetGame();
+    $("review").onclick = () => { resetGame(); };
+    $("showCert").onclick = () => {
+      showCertificate({
+        player: state.player,
+        score: state.score,
+        done: state.done,
+        total: state.totalMissions,
+        minutesSpent,
+        won
+      });
+    };
+
+    updateStats();
+  }
+
+  // ---------- Buttons ----------
+  $("btnStart").onclick = startGame;
+  $("btnReset").onclick = resetGame;
+  $("btnSound").onclick = () => {
+    soundOn = !soundOn;
+    $("btnSound").textContent = soundOn ? "🔊 Звук: ВКЛ" : "🔈 Звук: ВЫКЛ";
+    toast(soundOn ? "Звук включён" : "Звук выключен", soundOn ? "🔊" : "🔈");
+  };
+  $("btnHelp").onclick = () => {
+    $("screenTitle").textContent = "Правила";
+    $("screenSub").textContent = "Коротко и понятно 🙂";
+    $("content").innerHTML = helpScreen();
+    $("backToGame").onclick = () => {
+      if(state.started) loadMission();
+      else {
+        $("content").innerHTML = startScreen();
+        $("screenTitle").textContent = "Добро пожаловать!";
+        $("screenSub").textContent = "Нажми «Старт» и начинай квест!";
+        setTopTags();
+      }
+    };
+  };
+
+  // ---------- Init ----------
+  resetGame();
+
+  // ---------- Shortcut ----------
+  document.addEventListener("keydown",(e)=>{
+    if(e.key===" " && !state.started){
+      e.preventDefault();
+      startGame();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
